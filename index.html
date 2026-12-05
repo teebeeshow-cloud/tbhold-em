@@ -1,531 +1,874 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Beyond Show - Texas Hold'em</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            background: #09090b;
-            color: #f8fafc;
-            font-family: 'Inter', sans-serif;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-            box-sizing: border-box;
-        }
-        .topbar {
-            width: 100%;
-            max-width: 640px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-        }
-        .session-pill {
-            background: #18181b;
-            border: 1px solid rgba(245, 158, 11, 0.45);
-            color: #fbbf24;
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 0.82rem;
-            font-weight: 600;
-        }
-        .lang-switch {
-            display: inline-flex;
-            background: #18181b;
-            border: 1px solid #3f3f46;
-            border-radius: 8px;
-            padding: 2px;
-            gap: 2px;
-        }
-        .lang-btn {
-            width: auto;
-            margin-top: 0;
-            padding: 5px 10px;
-            font-size: 0.8rem;
-            font-family: 'Inter', sans-serif;
-            background: transparent;
-            color: #a1a1aa;
-            border-radius: 6px;
-        }
-        .lang-btn.active {
-            background: #f59e0b;
-            color: #09090b;
-        }
-        h1, h3 {
-            font-family: 'Big Shoulders Display', sans-serif;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-        h1 {
-            color: #f59e0b;
-            margin: 4px 0;
-            font-size: 2.3rem;
-            text-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
-            text-align: center;
-        }
-        .subtitle {
-            color: #dc2626;
-            font-size: 0.9rem;
-            margin-bottom: 20px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            text-align: center;
-        }
-        #auth-box, #table-container {
-            background: #18181b;
-            padding: 25px;
-            border-radius: 12px;
-            border: 2px solid #dc2626;
-            box-shadow: 0 4px 25px rgba(220, 38, 38, 0.2);
-            width: 100%;
-            max-width: 640px;
-            box-sizing: border-box;
-        }
-        .hidden { display: none !important; }
-        .hub-banner {
-            background: rgba(245, 158, 11, 0.12);
-            border: 1px solid rgba(245, 158, 11, 0.5);
-            border-radius: 8px;
-            padding: 12px 14px;
-            margin-bottom: 14px;
-            font-size: 0.9rem;
-            color: #fde68a;
-        }
-        input, button {
-            padding: 12px 15px;
-            border-radius: 6px;
-            border: 1px solid #3f3f46;
-            background: #09090b;
-            color: #fff;
-            font-size: 1rem;
-            margin-top: 10px;
-            width: 100%;
-            box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
-        }
-        input:focus { border-color: #f59e0b; outline: none; }
-        button {
-            background: #dc2626;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
-            font-family: 'Big Shoulders Display', sans-serif;
-            font-size: 1.2rem;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-        button:hover { background: #b91c1c; }
-        button.success { background: #16a34a; }
-        button.success:hover { background: #15803d; }
-        button.gold { background: #f59e0b; color: #000; }
-        button.gold:hover { background: #d97706; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TB SHOW — Beyond Hold'em Table</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFAE00;
+    --gold-soft: rgba(255, 174, 0, 0.22);
+    --bordeaux: #722F37;
+    --purple: #A855F7;
+    --blue: #60A5FA;
+    --bg-dark: #07090F;
+    --panel-bg: rgba(14, 18, 29, 0.88);
+    --border-subtle: rgba(255, 255, 255, 0.12);
+    --text-main: #F8FAFC;
+    --text-muted: #94A3B8;
+  }
 
-        .table-felt {
-            background: #064e3b;
-            border: 8px solid #065f46;
-            outline: 3px solid #f59e0b;
-            border-radius: 150px;
-            padding: 28px;
-            min-height: 260px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 16px;
-            box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
-            gap: 12px;
-        }
-        .pot-display {
-            background: rgba(0,0,0,0.72);
-            padding: 8px 18px;
-            border-radius: 20px;
-            font-weight: bold;
-            color: #f59e0b;
-            font-size: 1.2rem;
-            border: 1px solid #f59e0b;
-            font-family: 'Big Shoulders Display', sans-serif;
-            letter-spacing: 1px;
-        }
-        .community-cards { display: flex; gap: 8px; }
-        .card {
-            background: #fff;
-            color: #000;
-            width: 38px;
-            height: 54px;
-            border-radius: 4px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: bold;
-            font-size: 1rem;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.4);
-        }
-        .card.H, .card.D { color: #dc2626; }
-        .actions-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
-        .status-log {
-            background: #09090b;
-            padding: 10px 12px;
-            border-radius: 6px;
-            font-size: 0.95rem;
-            color: #f59e0b;
-            text-align: center;
-            border: 1px solid #3f3f46;
-            font-weight: 600;
-        }
-        .my-hand { display: flex; gap: 10px; justify-content: center; margin: 12px 0; }
-        .player-info { font-size: 0.85rem; color: #e4e4e7; text-align: center; line-height: 1.45; }
-        .back-link { color: #a1a1aa; font-size: 0.82rem; text-decoration: none; }
-        .back-link:hover { color: #fbbf24; }
-    </style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: radial-gradient(circle at 50% 25%, #181c2c 0%, #090c14 58%, #05060b 100%);
+    color: var(--text-main);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .header-bar {
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 14px 18px;
+    background: var(--panel-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+  }
+
+  .brand-title {
+    font-family: 'Big Shoulders Display', sans-serif;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-subtle);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 10px #22c55e;
+  }
+
+  .table-stage {
+    width: 100%;
+    max-width: 1120px;
+    background: linear-gradient(145deg, rgba(114, 47, 55, 0.34), rgba(14, 18, 29, 0.94));
+    border: 2px solid rgba(255, 174, 0, 0.35);
+    border-radius: 28px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 0 40px rgba(255, 174, 0, 0.08);
+  }
+
+  .top-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .pot-box {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--gold-soft);
+    border-radius: 14px;
+    padding: 10px 16px;
+  }
+
+  .pot-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+  }
+
+  .pot-value {
+    font-family: 'Big Shoulders Display', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+
+  .board-area {
+    text-align: center;
+    margin: 18px 0 24px;
+  }
+
+  .board-label {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .cards-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-height: 98px;
+  }
+
+  .playing-card {
+    width: 68px;
+    height: 96px;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #111827;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 7px 8px;
+    font-weight: 800;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+    border: 2px solid #e5e7eb;
+    user-select: none;
+  }
+
+  .playing-card.red {
+    color: #dc2626;
+  }
+
+  .playing-card.back {
+    background: linear-gradient(135deg, var(--bordeaux), #2b1218);
+    border-color: var(--gold);
+    color: var(--gold);
+    align-items: center;
+    justify-content: center;
+    font-family: 'Big Shoulders Display', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+  }
+
+  .card-corner {
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  .card-suit-center {
+    font-size: 26px;
+    text-align: center;
+    line-height: 1;
+  }
+
+  .seats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .seat-card {
+    background: rgba(9, 12, 20, 0.82);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 14px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .seat-card.active-turn {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px var(--gold), 0 10px 24px rgba(255, 174, 0, 0.18);
+    transform: translateY(-2px);
+  }
+
+  .seat-card.folded {
+    opacity: 0.52;
+  }
+
+  .seat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .seat-name {
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--text-main);
+  }
+
+  .seat-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(168, 85, 247, 0.2);
+    color: #e9d5ff;
+    border: 1px solid rgba(168, 85, 247, 0.45);
+  }
+
+  .seat-stack {
+    font-size: 13px;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .seat-bet {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .seat-hand {
+    display: flex;
+    gap: 8px;
+    min-height: 64px;
+  }
+
+  .seat-hand .playing-card {
+    width: 46px;
+    height: 64px;
+    padding: 4px 5px;
+  }
+
+  .seat-hand .card-corner {
+    font-size: 11px;
+  }
+
+  .seat-hand .card-suit-center {
+    font-size: 18px;
+  }
+
+  .controls-panel {
+    background: rgba(7, 9, 15, 0.88);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  button {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+  }
+
+  button:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .btn-gold {
+    background: var(--gold);
+    color: #090c14;
+  }
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-main);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .btn-danger {
+    background: rgba(220, 38, 38, 0.22);
+    color: #fca5a5;
+    border: 1px solid rgba(220, 38, 38, 0.5);
+  }
+
+  /* Contrôle de relance intégré dans l'interface (remplace window.prompt) */
+  .raise-drawer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255, 174, 0, 0.08);
+    border: 1px solid rgba(255, 174, 0, 0.35);
+  }
+
+  .raise-drawer[hidden] {
+    display: none;
+  }
+
+  .raise-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .raise-slider {
+    accent-color: var(--gold);
+    width: 180px;
+    cursor: pointer;
+  }
+
+  .raise-input {
+    width: 105px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 174, 0, 0.45);
+    background: rgba(9, 12, 20, 0.95);
+    color: var(--gold);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+  }
+
+  .presets-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .btn-preset {
+    padding: 6px 10px;
+    font-size: 12px;
+    background: rgba(96, 165, 250, 0.14);
+    color: var(--blue);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+  }
+
+  .log-box {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 10px 14px;
+    max-height: 120px;
+    overflow-y: auto;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .log-entry strong {
+    color: var(--text-main);
+  }
+</style>
 </head>
 <body>
-    <div class="topbar">
-        <a id="backToHubLink" href="https://teebeeshow-cloud.github.io/tbshow/" class="back-link">← Hub</a>
-        <div class="session-pill" id="sessionStatusBadge">Hub Session</div>
-        <div class="lang-switch">
-            <button type="button" id="btnLangFr" class="lang-btn active" onclick="setPokerLanguage('fr')">FR</button>
-            <button type="button" id="btnLangEn" class="lang-btn" onclick="setPokerLanguage('en')">EN</button>
-        </div>
+
+  <header class="header-bar">
+    <div class="brand-title">TB SHOW — BEYOND HOLD'EM</div>
+    <div class="status-pill">
+      <span class="dot"></span>
+      <span id="streetLabel">PRÉFLOP</span>
+    </div>
+  </header>
+
+  <main class="table-stage">
+    <div class="top-meta">
+      <div class="pot-box">
+        <div class="pot-label">Pot Principal</div>
+        <div class="pot-value" id="potDisplay">0 TB-Coins</div>
+      </div>
+      <div class="pot-box">
+        <div class="pot-label">Mise à suivre</div>
+        <div class="pot-value" id="toCallDisplay">0</div>
+      </div>
+      <div class="pot-box">
+        <div class="pot-label">Tour actuel</div>
+        <div class="pot-value" id="turnDisplay">-</div>
+      </div>
     </div>
 
-    <h1 id="pageTitle">TB Poker Hold'em</h1>
-    <div class="subtitle" id="pageSubtitle">The Beyond Show — Édition Live</div>
+    <section class="board-area">
+      <div class="board-label">Board Communautaire</div>
+      <div class="cards-row" id="communityCards"></div>
+    </section>
 
-    <div id="auth-box">
-        <h3 id="authTitle" style="color: #f59e0b; margin-top: 0;">Connexion Joueur</h3>
-        <div id="hubSessionBanner" class="hub-banner hidden"></div>
-        <p id="authDesc" style="font-size: 0.88rem; color: #a1a1aa; margin: 0 0 8px 0;">
-            Entrez simplement votre pseudo. Plus besoin d'identifiant technique ! (Buy-in : 500 TB-Coins).
-        </p>
-        <input type="text" id="username-input" placeholder="Votre Pseudo (ex: TBSHOW)">
-        <button type="button" id="seatBtn" class="gold" onclick="joinTable()">S'asseoir à la table (500 Coins)</button>
-    </div>
+    <section class="seats-grid" id="seatsGrid"></section>
 
-    <div id="table-container" class="hidden">
-        <div class="status-log" id="log-msg">En attente de joueurs...</div>
+    <section class="controls-panel">
+      <div class="action-buttons">
+        <button class="btn-danger" id="btnFold">Fold</button>
+        <button class="btn-secondary" id="btnCheckCall">Check</button>
+        <button class="btn-gold" id="btnOpenRaise">Relancer (Raise)</button>
+        <button class="btn-secondary" id="btnNewHand">Nouvelle Main</button>
+      </div>
 
-        <div class="table-felt">
-            <div class="pot-display"><span id="potLabel">Pot</span> : <span id="pot-val">0</span> TB-Coins</div>
-            <div class="community-cards" id="community-box">
-                <div class="card">-</div><div class="card">-</div><div class="card">-</div><div class="card">-</div><div class="card">-</div>
-            </div>
-            <div class="player-info" id="table-players-info">Chargement des joueurs...</div>
+      <!-- Contrôle de relance intégré (aucun window.prompt) -->
+      <div class="raise-drawer" id="raiseDrawer" hidden>
+        <label class="raise-label" for="raiseAmountInput">Mise totale visée :</label>
+        <input type="range" id="raiseSlider" class="raise-slider" min="20" max="1000" step="10" value="40">
+        <input type="number" id="raiseAmountInput" class="raise-input" min="20" max="1000" step="10" value="40">
+        <div class="presets-row">
+          <button type="button" class="btn-preset" id="presetMin">Min</button>
+          <button type="button" class="btn-preset" id="presetHalfPot">1/2 Pot</button>
+          <button type="button" class="btn-preset" id="presetPot">Pot</button>
+          <button type="button" class="btn-preset" id="presetAllIn">All-In</button>
         </div>
+        <button type="button" class="btn-gold" id="btnConfirmRaise">Valider la relance</button>
+        <button type="button" class="btn-secondary" id="btnCancelRaise">Annuler</button>
+      </div>
 
-        <div id="myCardsLabel" style="text-align: center; margin-top: 15px; font-size: 0.9rem; color: #f59e0b; font-family: 'Big Shoulders Display'; letter-spacing: 1px;">
-            Vos cartes privées :
+      <div class="log-box" id="actionLog"></div>
+    </section>
+  </main>
+
+<script>
+(() => {
+  const SUITS = [
+    { sym: "♠", color: "black" },
+    { sym: "♥", color: "red" },
+    { sym: "♦", color: "red" },
+    { sym: "♣", color: "black" },
+  ];
+  const RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
+  const SMALL_BLIND = 10;
+  const BIG_BLIND = 20;
+
+  let state = {
+    deck: [],
+    community: [],
+    players: [],
+    pot: 0,
+    currentBet: 0,
+    street: "preflop",
+    turnIndex: 0,
+    handOver: false,
+    logs: [],
+  };
+
+  const elCommunity = document.getElementById("communityCards");
+  const elSeats = document.getElementById("seatsGrid");
+  const elPot = document.getElementById("potDisplay");
+  const elToCall = document.getElementById("toCallDisplay");
+  const elTurn = document.getElementById("turnDisplay");
+  const elStreet = document.getElementById("streetLabel");
+  const elLog = document.getElementById("actionLog");
+
+  const btnFold = document.getElementById("btnFold");
+  const btnCheckCall = document.getElementById("btnCheckCall");
+  const btnOpenRaise = document.getElementById("btnOpenRaise");
+  const btnNewHand = document.getElementById("btnNewHand");
+
+  const raiseDrawer = document.getElementById("raiseDrawer");
+  const raiseSlider = document.getElementById("raiseSlider");
+  const raiseInput = document.getElementById("raiseAmountInput");
+  const btnConfirmRaise = document.getElementById("btnConfirmRaise");
+  const btnCancelRaise = document.getElementById("btnCancelRaise");
+  const presetMin = document.getElementById("presetMin");
+  const presetHalfPot = document.getElementById("presetHalfPot");
+  const presetPot = document.getElementById("presetPot");
+  const presetAllIn = document.getElementById("presetAllIn");
+
+  function addLog(msg) {
+    state.logs.unshift(msg);
+    if (state.logs.length > 40) state.logs.pop();
+    renderLog();
+  }
+
+  function createDeck() {
+    const deck = [];
+    for (const s of SUITS) {
+      for (let i = 0; i < RANKS.length; i++) {
+        deck.push({ rank: RANKS[i], value: i + 2, suit: s.sym, color: s.color });
+      }
+    }
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck;
+  }
+
+  function initPlayers() {
+    return [
+      { id: "p1", name: "TBSHOW (Vous)", stack: 1000, bet: 0, folded: false, hand: [], isHuman: true },
+      { id: "p2", name: "Ytocnay", stack: 1000, bet: 0, folded: false, hand: [], isHuman: false },
+      { id: "p3", name: "Dudusse", stack: 1000, bet: 0, folded: false, hand: [], isHuman: false },
+      { id: "p4", name: "Tristan1991", stack: 1000, bet: 0, folded: false, hand: [], isHuman: false },
+    ];
+  }
+
+  function startHand() {
+    if (!state.players.length) {
+      state.players = initPlayers();
+    } else {
+      for (const p of state.players) {
+        if (p.stack <= 0) p.stack = 1000;
+        p.bet = 0;
+        p.folded = false;
+        p.hand = [];
+      }
+    }
+
+    state.deck = createDeck();
+    state.community = [];
+    state.pot = 0;
+    state.currentBet = BIG_BLIND;
+    state.street = "preflop";
+    state.handOver = false;
+    state.logs = [];
+    closeRaiseDrawer();
+
+    // Distribution de 2 cartes par joueur
+    for (let c = 0; c < 2; c++) {
+      for (const p of state.players) {
+        p.hand.push(state.deck.pop());
+      }
+    }
+
+    // Blinds
+    postBlind(state.players[0], SMALL_BLIND);
+    postBlind(state.players[1], BIG_BLIND);
+
+    state.turnIndex = 2 % state.players.length;
+    addLog(`Nouvelle main lancée. SB ${SMALL_BLIND} / BB ${BIG_BLIND}.`);
+    render();
+  }
+
+  function postBlind(player, amount) {
+    const actual = Math.min(player.stack, amount);
+    player.stack -= actual;
+    player.bet += actual;
+    state.pot += actual;
+  }
+
+  function getActivePlayer() {
+    return state.players[state.turnIndex] || null;
+  }
+
+  function getRaiseBounds(player) {
+    const minRaiseTo = Math.min(
+      player.stack + player.bet,
+      Math.max(state.currentBet + BIG_BLIND, BIG_BLIND)
+    );
+    const maxRaiseTo = player.stack + player.bet;
+    return {
+      min: Math.min(minRaiseTo, maxRaiseTo),
+      max: maxRaiseTo,
+    };
+  }
+
+  function openRaiseDrawer() {
+    const player = getActivePlayer();
+    if (!player || state.handOver) return;
+    const { min, max } = getRaiseBounds(player);
+    if (max <= state.currentBet) return;
+
+    raiseSlider.min = String(min);
+    raiseSlider.max = String(max);
+    raiseInput.min = String(min);
+    raiseInput.max = String(max);
+
+    const defaultVal = Math.min(max, Math.max(min, state.currentBet * 2 || min));
+    syncRaiseValues(defaultVal);
+    raiseDrawer.hidden = false;
+    raiseInput.focus();
+  }
+
+  function closeRaiseDrawer() {
+    raiseDrawer.hidden = true;
+  }
+
+  function syncRaiseValues(val) {
+    const player = getActivePlayer();
+    if (!player) return;
+    const { min, max } = getRaiseBounds(player);
+    let num = parseInt(val, 10);
+    if (Number.isNaN(num)) num = min;
+    num = Math.max(min, Math.min(max, num));
+    raiseSlider.value = String(num);
+    raiseInput.value = String(num);
+  }
+
+  function commitRaise(targetTotalBet) {
+    const player = getActivePlayer();
+    if (!player || state.handOver) return;
+    const { min, max } = getRaiseBounds(player);
+    const clampedBet = Math.max(min, Math.min(max, parseInt(targetTotalBet, 10) || min));
+    const addedChips = Math.max(0, clampedBet - player.bet);
+    const actualAdded = Math.min(player.stack, addedChips);
+
+    player.stack -= actualAdded;
+    player.bet += actualAdded;
+    state.pot += actualAdded;
+    if (player.bet > state.currentBet) {
+      state.currentBet = player.bet;
+    }
+
+    addLog(`<strong>${player.name}</strong> relance à <strong>${player.bet}</strong>.`);
+    closeRaiseDrawer();
+    advanceTurn();
+  }
+
+  function handleFold() {
+    const player = getActivePlayer();
+    if (!player || state.handOver) return;
+    player.folded = true;
+    addLog(`<strong>${player.name}</strong> se couche.`);
+    closeRaiseDrawer();
+    advanceTurn();
+  }
+
+  function handleCheckOrCall() {
+    const player = getActivePlayer();
+    if (!player || state.handOver) return;
+    const toCall = Math.max(0, state.currentBet - player.bet);
+    if (toCall === 0) {
+      addLog(`<strong>${player.name}</strong> parole (check).`);
+    } else {
+      const paid = Math.min(player.stack, toCall);
+      player.stack -= paid;
+      player.bet += paid;
+      state.pot += paid;
+      addLog(`<strong>${player.name}</strong> suit de <strong>${paid}</strong>.`);
+    }
+    closeRaiseDrawer();
+    advanceTurn();
+  }
+
+  function advanceTurn() {
+    const alive = state.players.filter((p) => !p.folded);
+    if (alive.length <= 1) {
+      finishHandWithWinner(alive[0] || state.players[0], "tous les autres joueurs se sont couchés");
+      return;
+    }
+
+    let nextIdx = (state.turnIndex + 1) % state.players.length;
+    let guard = 0;
+    while (state.players[nextIdx].folded && guard < state.players.length) {
+      nextIdx = (nextIdx + 1) % state.players.length;
+      guard++;
+    }
+
+    // Passage au tour de table suivant si la mise est alignée ou après un cycle complet
+    const allMatched = alive.every((p) => p.bet === state.currentBet || p.stack === 0);
+    if (nextIdx <= state.turnIndex && allMatched) {
+      advanceStreet();
+      return;
+    }
+
+    state.turnIndex = nextIdx;
+    render();
+  }
+
+  function advanceStreet() {
+    for (const p of state.players) {
+      p.bet = 0;
+    }
+    state.currentBet = 0;
+
+    if (state.street === "preflop") {
+      state.street = "flop";
+      state.community.push(state.deck.pop(), state.deck.pop(), state.deck.pop());
+      addLog("Distribution du <strong>Flop</strong>.");
+    } else if (state.street === "flop") {
+      state.street = "turn";
+      state.community.push(state.deck.pop());
+      addLog("Distribution du <strong>Turn</strong>.");
+    } else if (state.street === "turn") {
+      state.street = "river";
+      state.community.push(state.deck.pop());
+      addLog("Distribution de la <strong>River</strong>.");
+    } else {
+      showdown();
+      return;
+    }
+
+    const firstAlive = state.players.findIndex((p) => !p.folded);
+    state.turnIndex = firstAlive >= 0 ? firstAlive : 0;
+    render();
+  }
+
+  function showdown() {
+    const contenders = state.players.filter((p) => !p.folded);
+    let bestPlayer = contenders[0];
+    let bestScore = -1;
+
+    for (const p of contenders) {
+      const allCards = [...p.hand, ...state.community];
+      const score = allCards.reduce((acc, c) => acc + c.value, 0);
+      if (score > bestScore) {
+        bestScore = score;
+        bestPlayer = p;
+      }
+    }
+
+    finishHandWithWinner(bestPlayer, "abattage (showdown)");
+  }
+
+  function finishHandWithWinner(winner, reason) {
+    state.handOver = true;
+    closeRaiseDrawer();
+    if (winner) {
+      winner.stack += state.pot;
+      addLog(`<strong>${winner.name}</strong> remporte le pot de <strong>${state.pot}</strong> (${reason}).`);
+    }
+    state.pot = 0;
+    state.currentBet = 0;
+    render();
+  }
+
+  function renderCard(card, faceDown = false) {
+    const div = document.createElement("div");
+    if (faceDown || !card) {
+      div.className = "playing-card back";
+      div.textContent = "TB";
+      return div;
+    }
+    div.className = `playing-card ${card.color}`;
+    div.innerHTML = `
+      <div class="card-corner">${card.rank}${card.suit}</div>
+      <div class="card-suit-center">${card.suit}</div>
+      <div class="card-corner" style="transform:rotate(180deg)">${card.rank}${card.suit}</div>
+    `;
+    return div;
+  }
+
+  function render() {
+    elStreet.textContent = state.street.toUpperCase();
+    elPot.textContent = `${state.pot} TB-Coins`;
+    elToCall.textContent = `${state.currentBet}`;
+
+    const activePlayer = getActivePlayer();
+    elTurn.textContent = state.handOver ? "Terminée" : (activePlayer ? activePlayer.name : "-");
+
+    elCommunity.innerHTML = "";
+    for (let i = 0; i < 5; i++) {
+      if (state.community[i]) {
+        elCommunity.appendChild(renderCard(state.community[i], false));
+      } else {
+        const placeholder = document.createElement("div");
+        placeholder.className = "playing-card back";
+        placeholder.style.opacity = "0.25";
+        placeholder.textContent = "·";
+        elCommunity.appendChild(placeholder);
+      }
+    }
+
+    elSeats.innerHTML = "";
+    state.players.forEach((p, idx) => {
+      const card = document.createElement("div");
+      card.className = "seat-card";
+      if (!state.handOver && idx === state.turnIndex && !p.folded) {
+        card.classList.add("active-turn");
+      }
+      if (p.folded) {
+        card.classList.add("folded");
+      }
+
+      const handRow = document.createElement("div");
+      handRow.className = "seat-hand";
+      const showCards = p.isHuman || state.handOver;
+      p.hand.forEach((c) => handRow.appendChild(renderCard(c, !showCards)));
+
+      card.innerHTML = `
+        <div class="seat-top">
+          <span class="seat-name">${p.name}</span>
+          <span class="seat-badge">${p.folded ? "COUCHÉ" : (idx === 0 ? "SB" : idx === 1 ? "BB" : "SIÈGE")}</span>
         </div>
-        <div class="my-hand" id="my-cards-box">
-            <div class="card">-</div><div class="card">-</div>
-        </div>
+        <div class="seat-stack">${p.stack} TB-Coins</div>
+        <div class="seat-bet">Mise tour : ${p.bet}</div>
+      `;
+      card.appendChild(handRow);
+      elSeats.appendChild(card);
+    });
 
-        <div class="actions-bar" id="controls-box">
-            <button type="button" id="btnFold" style="background: #7f1d1d;" onclick="sendAction('fold')">Se coucher</button>
-            <button type="button" id="btnCall" class="success" onclick="sendAction('call')">Parole / Suivre</button>
-            <button type="button" id="btnRaise" class="gold" onclick="sendAction('raise')">Relancer (+20)</button>
-        </div>
+    const canAct = !state.handOver && Boolean(activePlayer) && !activePlayer.folded;
+    const toCall = canAct ? Math.max(0, state.currentBet - activePlayer.bet) : 0;
+    const bounds = canAct ? getRaiseBounds(activePlayer) : { min: 0, max: 0 };
 
-        <button type="button" id="btnStartHand" style="margin-top: 20px; background: #27272a; border: 1px solid #f59e0b;" onclick="startHand()">
-            [Admin] Lancer la main
-        </button>
-    </div>
+    btnFold.disabled = !canAct;
+    btnCheckCall.disabled = !canAct;
+    btnCheckCall.textContent = toCall > 0 ? `Suivre (${toCall})` : "Check";
+    btnOpenRaise.disabled = !canAct || bounds.max <= state.currentBet;
+  }
 
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-    <script>
-        const POKER_I18N = {
-            fr: {
-                backHub: "← Retour au Hub",
-                pageTitle: "TB Poker Hold'em",
-                pageSubtitle: "The Beyond Show — Édition Live",
-                authTitle: "Connexion Joueur",
-                authDesc: "Entrez simplement votre pseudo. Plus besoin d'identifiant technique ! (Buy-in : 500 TB-Coins).",
-                usernamePlaceholder: "Votre Pseudo (ex: TBSHOW)",
-                seatBtn: "S'asseoir à la table (500 Coins)",
-                hubDetected: "Session Hub détectée : <strong>{name}</strong>. Connexion automatique en cours...",
-                hubReady: "Session Hub détectée : <strong>{name}</strong>. Vous pouvez prendre place directement.",
-                waitingPlayers: "En attente de joueurs...",
-                gameInProgress: "Partie en cours...",
-                loadingPlayers: "Chargement des joueurs...",
-                potLabel: "Pot",
-                myCardsLabel: "Vos cartes privées :",
-                fold: "Se coucher",
-                call: "Parole / Suivre",
-                raise: "Relancer (+20)",
-                startHand: "[Admin] Lancer la main",
-                turnTag: "⭐ [TOUR]",
-                foldedTag: "[couché]",
-                betLabel: "Mise",
-                enterNickname: "Entrez un pseudo !",
-                raisePrompt: "Montant total de la relance :",
-                networkError: "Erreur réseau : "
-            },
-            en: {
-                backHub: "← Back to Hub",
-                pageTitle: "TB Poker Hold'em",
-                pageSubtitle: "The Beyond Show — Live Edition",
-                authTitle: "Player Sign-In",
-                authDesc: "Enter your nickname or join directly with your Hub session. (Buy-in: 500 TB-Coins).",
-                usernamePlaceholder: "Your Nickname (e.g. TBSHOW)",
-                seatBtn: "Take a Seat (500 Coins)",
-                hubDetected: "Hub session detected: <strong>{name}</strong>. Joining table automatically...",
-                hubReady: "Hub session detected: <strong>{name}</strong>. Ready to take your seat.",
-                waitingPlayers: "Waiting for players...",
-                gameInProgress: "Hand in progress...",
-                loadingPlayers: "Loading players...",
-                potLabel: "Pot",
-                myCardsLabel: "Your hole cards:",
-                fold: "Fold",
-                call: "Check / Call",
-                raise: "Raise (+20)",
-                startHand: "[Admin] Deal Hand",
-                turnTag: "⭐ [TURN]",
-                foldedTag: "[folded]",
-                betLabel: "Bet",
-                enterNickname: "Please enter a nickname!",
-                raisePrompt: "Total raise amount:",
-                networkError: "Network error: "
-            }
-        };
+  function renderLog() {
+    elLog.innerHTML = state.logs.map((entry) => `<div class="log-entry">${entry}</div>`).join("");
+  }
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const paramLang = (urlParams.get("lang") || "").toLowerCase();
-        const storedHubRaw = localStorage.getItem("tb_hub_user_v15");
-        let storedHub = null;
-        try {
-            if (storedHubRaw) storedHub = JSON.parse(storedHubRaw);
-        } catch (e) {}
+  // Événements boutons et tiroir de relance intégré
+  btnFold.addEventListener("click", handleFold);
+  btnCheckCall.addEventListener("click", handleCheckOrCall);
+  btnOpenRaise.addEventListener("click", openRaiseDrawer);
+  btnCancelRaise.addEventListener("click", closeRaiseDrawer);
+  btnNewHand.addEventListener("click", startHand);
 
-        let currentLang = (paramLang === "en" || paramLang === "fr")
-            ? paramLang
-            : ((localStorage.getItem("tb_hub_lang") === "en") ? "en" : "fr");
+  raiseSlider.addEventListener("input", (e) => syncRaiseValues(e.target.value));
+  raiseInput.addEventListener("input", (e) => syncRaiseValues(e.target.value));
 
-        function escapeHtml(value) {
-            return String(value ?? "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#39;");
-        }
+  btnConfirmRaise.addEventListener("click", () => {
+    commitRaise(raiseInput.value);
+  });
 
-        function resolveInitialIdentity() {
-            const qUser = (urlParams.get("username") || "").trim();
-            const qUid = (urlParams.get("uid") || "").trim();
-            const hUser = (storedHub && storedHub.username) ? String(storedHub.username).trim() : "";
-            const hUid = (storedHub && storedHub.id) ? `user_${String(storedHub.id).replace(/[^a-zA-Z0-9_-]/g, "_")}` : "";
+  presetMin.addEventListener("click", () => {
+    const player = getActivePlayer();
+    if (!player) return;
+    syncRaiseValues(getRaiseBounds(player).min);
+  });
 
-            const chosenName = qUser || hUser;
-            const slug = chosenName.toLowerCase().replace(/[^a-z0-9]/g, "") || "player";
-            const chosenUid = qUid || hUid || (chosenName ? `user_${slug}` : "");
+  presetHalfPot.addEventListener("click", () => {
+    const player = getActivePlayer();
+    if (!player) return;
+    const target = player.bet + Math.max(BIG_BLIND, Math.floor(state.pot / 2));
+    syncRaiseValues(target);
+  });
 
-            return {
-                username: chosenName,
-                uid: chosenUid,
-                fromHub: Boolean(qUser || hUser)
-            };
-        }
+  presetPot.addEventListener("click", () => {
+    const player = getActivePlayer();
+    if (!player) return;
+    const target = player.bet + Math.max(BIG_BLIND, state.pot);
+    syncRaiseValues(target);
+  });
 
-        const initialIdentity = resolveInitialIdentity();
+  presetAllIn.addEventListener("click", () => {
+    const player = getActivePlayer();
+    if (!player) return;
+    syncRaiseValues(getRaiseBounds(player).max);
+  });
 
-        function applyPokerLanguage(lang) {
-            currentLang = lang === "en" ? "en" : "fr";
-            document.documentElement.lang = currentLang;
-            localStorage.setItem("tb_hub_lang", currentLang);
-
-            document.getElementById("btnLangFr").classList.toggle("active", currentLang === "fr");
-            document.getElementById("btnLangEn").classList.toggle("active", currentLang === "en");
-
-            const t = POKER_I18N[currentLang];
-            document.getElementById("backToHubLink").innerText = t.backHub;
-            document.getElementById("pageTitle").innerText = t.pageTitle;
-            document.getElementById("pageSubtitle").innerText = t.pageSubtitle;
-            document.getElementById("authTitle").innerText = t.authTitle;
-            document.getElementById("authDesc").innerText = t.authDesc;
-            document.getElementById("username-input").placeholder = t.usernamePlaceholder;
-            document.getElementById("seatBtn").innerText = t.seatBtn;
-            document.getElementById("potLabel").innerText = t.potLabel;
-            document.getElementById("myCardsLabel").innerText = t.myCardsLabel;
-            document.getElementById("btnFold").innerText = t.fold;
-            document.getElementById("btnCall").innerText = t.call;
-            document.getElementById("btnRaise").innerText = t.raise;
-            document.getElementById("btnStartHand").innerText = t.startHand;
-
-            const badge = document.getElementById("sessionStatusBadge");
-            if (myUsername) {
-                badge.innerText = `${myUsername} • ${currentLang.toUpperCase()}`;
-            } else if (initialIdentity.username) {
-                badge.innerText = `${initialIdentity.username} • ${currentLang.toUpperCase()}`;
-            } else {
-                badge.innerText = `Guest • ${currentLang.toUpperCase()}`;
-            }
-
-            const banner = document.getElementById("hubSessionBanner");
-            if (initialIdentity.fromHub && initialIdentity.username) {
-                banner.classList.remove("hidden");
-                banner.innerHTML = t.hubDetected.replace("{name}", escapeHtml(initialIdentity.username));
-            } else {
-                banner.classList.add("hidden");
-            }
-
-            if (latestPublicData) {
-                renderPublicTable(latestPublicData);
-            } else {
-                document.getElementById("log-msg").innerText = t.waitingPlayers;
-                document.getElementById("table-players-info").innerText = t.loadingPlayers;
-            }
-        }
-
-        window.setPokerLanguage = applyPokerLanguage;
-
-        const firebaseConfig = {
-            databaseURL: "https://tb-holdem-default-rtdb.europe-west1.firebasedatabase.app"
-        };
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
-
-        const WORKER_URL = "https://tb-poker-dealer.teebeeshow.workers.dev";
-        let myUid = "";
-        let myUsername = "";
-        let latestPublicData = null;
-        let hasJoinedTable = false;
-        const tableId = "table_1";
-
-        function joinTable(overrideName = "", overrideUid = "") {
-            const t = POKER_I18N[currentLang];
-            const rawInput = (overrideName || document.getElementById("username-input").value || "").trim();
-            if (!rawInput) return alert(t.enterNickname);
-
-            myUsername = rawInput;
-            const slug = myUsername.toLowerCase().replace(/[^a-z0-9]/g, "") || "player";
-            myUid = overrideUid || initialIdentity.uid || ("user_" + slug);
-
-            fetch(`${WORKER_URL}/join`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ uid: myUid, username: myUsername, tableId })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.error) {
-                    const banner = document.getElementById("hubSessionBanner");
-                    banner.classList.remove("hidden");
-                    banner.innerHTML = `${t.hubReady.replace("{name}", escapeHtml(myUsername))} (${escapeHtml(data.error)})`;
-                    document.getElementById("username-input").value = myUsername;
-                } else {
-                    hasJoinedTable = true;
-                    document.getElementById("auth-box").classList.add("hidden");
-                    document.getElementById("table-container").classList.remove("hidden");
-                    document.getElementById("sessionStatusBadge").innerText = `${myUsername} • ${currentLang.toUpperCase()}`;
-                    initListeners();
-                }
-            })
-            .catch(err => {
-                const banner = document.getElementById("hubSessionBanner");
-                banner.classList.remove("hidden");
-                banner.innerHTML = `${t.hubReady.replace("{name}", escapeHtml(myUsername))} (${escapeHtml(t.networkError + err)})`;
-                document.getElementById("username-input").value = myUsername;
-            });
-        }
-
-        function renderPublicTable(data) {
-            const t = POKER_I18N[currentLang];
-            document.getElementById("pot-val").innerText = Number(data.pot) || 0;
-            document.getElementById("log-msg").innerText = data.lastAction || t.gameInProgress;
-
-            const commBox = document.getElementById("community-box");
-            commBox.innerHTML = "";
-            if (Array.isArray(data.communityCards) && data.communityCards.length > 0) {
-                data.communityCards.forEach(c => {
-                    const rank = escapeHtml(c?.[0] || "");
-                    const suit = escapeHtml(c?.[1] || "");
-                    commBox.innerHTML += `<div class="card ${suit}">${rank}${suit}</div>`;
-                });
-            } else {
-                for (let i = 0; i < 5; i++) commBox.innerHTML += `<div class="card" style="opacity: 0.3;">-</div>`;
-            }
-
-            let infoTxt = "";
-            if (data.players && typeof data.players === "object") {
-                infoTxt = Object.entries(data.players).map(([id, p]) => {
-                    const isTurn = data.turnUid === id ? ` ${t.turnTag}` : "";
-                    const folded = p.folded ? ` ${t.foldedTag}` : "";
-                    return `${p.username} (${Number(p.chips) || 0} 🪙) - ${t.betLabel}: ${Number(p.bet) || 0}${folded}${isTurn}`;
-                }).join(" | ");
-            }
-            document.getElementById("table-players-info").innerText = infoTxt || t.waitingPlayers;
-
-            const isMyTurn = data.turnUid === myUid;
-            document.getElementById("controls-box").style.opacity = isMyTurn ? "1" : "0.4";
-        }
-
-        function initListeners() {
-            db.ref(`poker_public/${tableId}`).on("value", snapshot => {
-                const data = snapshot.val();
-                if (!data) return;
-                latestPublicData = data;
-                renderPublicTable(data);
-            });
-
-            db.ref(`poker_private/${tableId}/${myUid}`).on("value", snapshot => {
-                const data = snapshot.val();
-                const handBox = document.getElementById("my-cards-box");
-                handBox.innerHTML = "";
-                if (data && Array.isArray(data.cards)) {
-                    data.cards.forEach(c => {
-                        const rank = escapeHtml(c?.[0] || "");
-                        const suit = escapeHtml(c?.[1] || "");
-                        handBox.innerHTML += `<div class="card ${suit}">${rank}${suit}</div>`;
-                    });
-                } else {
-                    handBox.innerHTML = `<div class="card">-</div><div class="card">-</div>`;
-                }
-            });
-        }
-
-        function sendAction(action) {
-            const t = POKER_I18N[currentLang];
-            let amount = 0;
-            if (action === "raise") {
-                amount = prompt(t.raisePrompt, "40");
-                if (!amount) return;
-            }
-            fetch(`${WORKER_URL}/action`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ uid: myUid, tableId, action, amount: Number(amount) })
-            }).then(res => res.json()).then(data => {
-                if (data.error) alert(data.error);
-            });
-        }
-
-        function startHand() {
-            fetch(`${WORKER_URL}/start`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ tableId })
-            }).then(res => res.json()).then(data => {
-                if (data.error) alert(data.error);
-            });
-        }
-
-        applyPokerLanguage(currentLang);
-        if (initialIdentity.fromHub && initialIdentity.username && !hasJoinedTable) {
-            document.getElementById("username-input").value = initialIdentity.username;
-            joinTable(initialIdentity.username, initialIdentity.uid);
-        }
-    </script>
+  startHand();
+})();
+</script>
 </body>
 </html>
