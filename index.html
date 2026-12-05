@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TB SHOW — Beyond Hold'em Table</title>
+<title>TB SHOW — Hangstein (Beyond Hangman)</title>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -13,7 +13,7 @@
     --purple: #A855F7;
     --blue: #60A5FA;
     --bg-dark: #07090F;
-    --panel-bg: rgba(14, 18, 29, 0.88);
+    --panel-bg: rgba(14, 18, 29, 0.9);
     --border-subtle: rgba(255, 255, 255, 0.12);
     --text-main: #F8FAFC;
     --text-muted: #94A3B8;
@@ -26,7 +26,7 @@
   }
 
   body {
-    background: radial-gradient(circle at 50% 25%, #181c2c 0%, #090c14 58%, #05060b 100%);
+    background: radial-gradient(circle at 50% 20%, #1c182b 0%, #090c14 58%, #05060b 100%);
     color: var(--text-main);
     font-family: 'Plus Jakarta Sans', sans-serif;
     min-height: 100vh;
@@ -38,7 +38,7 @@
 
   .header-bar {
     width: 100%;
-    max-width: 1120px;
+    max-width: 1040px;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -61,814 +61,504 @@
     text-transform: uppercase;
   }
 
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--border-subtle);
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 10px #22c55e;
-  }
-
-  .table-stage {
-    width: 100%;
-    max-width: 1120px;
-    background: linear-gradient(145deg, rgba(114, 47, 55, 0.34), rgba(14, 18, 29, 0.94));
-    border: 2px solid rgba(255, 174, 0, 0.35);
-    border-radius: 28px;
-    padding: 24px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 0 40px rgba(255, 174, 0, 0.08);
-  }
-
-  .top-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-
-  .pot-box {
-    background: rgba(0, 0, 0, 0.45);
-    border: 1px solid var(--gold-soft);
-    border-radius: 14px;
-    padding: 10px 16px;
-  }
-
-  .pot-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1.2px;
-    color: var(--text-muted);
-  }
-
-  .pot-value {
-    font-family: 'Big Shoulders Display', sans-serif;
-    font-size: 28px;
-    font-weight: 800;
-    color: var(--gold);
-    letter-spacing: 1px;
-  }
-
-  .board-area {
-    text-align: center;
-    margin: 18px 0 24px;
-  }
-
-  .board-label {
-    font-size: 12px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--blue);
-    margin-bottom: 10px;
-    font-weight: 700;
-  }
-
-  .cards-row {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    min-height: 98px;
-  }
-
-  .playing-card {
-    width: 68px;
-    height: 96px;
-    border-radius: 10px;
-    background: #ffffff;
-    color: #111827;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 7px 8px;
-    font-weight: 800;
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
-    border: 2px solid #e5e7eb;
-    user-select: none;
-  }
-
-  .playing-card.red {
-    color: #dc2626;
-  }
-
-  .playing-card.back {
-    background: linear-gradient(135deg, var(--bordeaux), #2b1218);
-    border-color: var(--gold);
-    color: var(--gold);
-    align-items: center;
-    justify-content: center;
-    font-family: 'Big Shoulders Display', sans-serif;
-    font-size: 22px;
-    letter-spacing: 1px;
-  }
-
-  .card-corner {
-    font-size: 15px;
-    line-height: 1;
-  }
-
-  .card-suit-center {
-    font-size: 26px;
-    text-align: center;
-    line-height: 1;
-  }
-
-  .seats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 14px;
-    margin-bottom: 22px;
-  }
-
-  .seat-card {
-    background: rgba(9, 12, 20, 0.82);
-    border: 1px solid var(--border-subtle);
-    border-radius: 16px;
-    padding: 14px;
-    transition: transform 0.15s ease, border-color 0.15s ease;
-  }
-
-  .seat-card.active-turn {
-    border-color: var(--gold);
-    box-shadow: 0 0 0 1px var(--gold), 0 10px 24px rgba(255, 174, 0, 0.18);
-    transform: translateY(-2px);
-  }
-
-  .seat-card.folded {
-    opacity: 0.52;
-  }
-
-  .seat-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 6px;
-  }
-
-  .seat-name {
-    font-weight: 800;
-    font-size: 15px;
-    color: var(--text-main);
-  }
-
-  .seat-badge {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: rgba(168, 85, 247, 0.2);
-    color: #e9d5ff;
-    border: 1px solid rgba(168, 85, 247, 0.45);
-  }
-
-  .seat-stack {
-    font-size: 13px;
-    color: var(--gold);
-    font-weight: 700;
-    margin-bottom: 4px;
-  }
-
-  .seat-bet {
-    font-size: 12px;
-    color: var(--text-muted);
-    margin-bottom: 10px;
-  }
-
-  .seat-hand {
-    display: flex;
-    gap: 8px;
-    min-height: 64px;
-  }
-
-  .seat-hand .playing-card {
-    width: 46px;
-    height: 64px;
-    padding: 4px 5px;
-  }
-
-  .seat-hand .card-corner {
-    font-size: 11px;
-  }
-
-  .seat-hand .card-suit-center {
-    font-size: 18px;
-  }
-
-  .controls-panel {
-    background: rgba(7, 9, 15, 0.88);
-    border: 1px solid var(--border-subtle);
-    border-radius: 18px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .action-buttons {
+  .status-group {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     align-items: center;
   }
 
-  button {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+  .pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-subtle);
+    font-size: 13px;
     font-weight: 700;
-    font-size: 14px;
-    border: none;
-    border-radius: 10px;
-    padding: 10px 16px;
-    cursor: pointer;
-    transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
   }
 
-  button:hover:not(:disabled) {
+  .pill-gold {
+    color: var(--gold);
+    border-color: var(--gold-soft);
+    background: rgba(255, 174, 0, 0.1);
+  }
+
+  .arena {
+    width: 100%;
+    max-width: 1040px;
+    background: linear-gradient(150deg, rgba(114, 47, 55, 0.28), rgba(14, 18, 29, 0.95));
+    border: 2px solid rgba(255, 174, 0, 0.32);
+    border-radius: 26px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 22px;
+  }
+
+  @media (max-width: 820px) {
+    .arena {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .gallows-card {
+    background: rgba(8, 11, 18, 0.85);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .category-badge {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: var(--blue);
+    background: rgba(96, 165, 250, 0.14);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  svg.gallows-svg {
+    width: 100%;
+    max-width: 260px;
+    height: 220px;
+  }
+
+  .lives-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .lives-text span {
+    color: var(--gold);
+  }
+
+  .word-panel {
+    background: rgba(8, 11, 18, 0.85);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .word-slots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    min-height: 62px;
+    align-items: center;
+  }
+
+  .letter-slot {
+    width: 42px;
+    height: 54px;
+    border-bottom: 3px solid var(--gold);
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Big Shoulders Display', sans-serif;
+    font-size: 34px;
+    font-weight: 900;
+    color: var(--text-main);
+    text-transform: uppercase;
+  }
+
+  .letter-slot.revealed {
+    color: var(--gold);
+    border-bottom-color: var(--purple);
+  }
+
+  .message-banner {
+    text-align: center;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-main);
+  }
+
+  .message-banner.win {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.45);
+    color: #86efac;
+  }
+
+  .message-banner.lose {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+  }
+
+  .keyboard-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 7px;
+  }
+
+  @media (max-width: 560px) {
+    .keyboard-grid {
+      grid-template-columns: repeat(7, 1fr);
+    }
+  }
+
+  .key-btn {
+    padding: 10px 4px;
+    border-radius: 9px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    font-family: 'Big Shoulders Display', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+
+  .key-btn:hover:not(:disabled) {
+    background: rgba(255, 174, 0, 0.22);
+    border-color: var(--gold);
     transform: translateY(-1px);
   }
 
-  button:disabled {
-    opacity: 0.42;
+  .key-btn:disabled {
+    opacity: 0.35;
     cursor: not-allowed;
+  }
+
+  .key-btn.correct {
+    background: rgba(34, 197, 94, 0.25);
+    border-color: #22c55e;
+    color: #86efac;
+    opacity: 1;
+  }
+
+  .key-btn.wrong {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: #ef4444;
+    color: #fca5a5;
+    opacity: 0.55;
+  }
+
+  .footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
   }
 
   .btn-gold {
     background: var(--gold);
     color: #090c14;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
   }
 
   .btn-secondary {
     background: rgba(255, 255, 255, 0.1);
     color: var(--text-main);
     border: 1px solid var(--border-subtle);
-  }
-
-  .btn-danger {
-    background: rgba(220, 38, 38, 0.22);
-    color: #fca5a5;
-    border: 1px solid rgba(220, 38, 38, 0.5);
-  }
-
-  /* Contrôle de relance intégré dans l'interface (remplace window.prompt) */
-  .raise-drawer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    border-radius: 12px;
-    background: rgba(255, 174, 0, 0.08);
-    border: 1px solid rgba(255, 174, 0, 0.35);
-  }
-
-  .raise-drawer[hidden] {
-    display: none;
-  }
-
-  .raise-label {
-    font-size: 13px;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-weight: 700;
-    color: var(--gold);
-  }
-
-  .raise-slider {
-    accent-color: var(--gold);
-    width: 180px;
+    font-size: 13px;
     cursor: pointer;
   }
 
-  .raise-input {
-    width: 105px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 174, 0, 0.45);
-    background: rgba(9, 12, 20, 0.95);
-    color: var(--gold);
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-weight: 800;
-    font-size: 14px;
-  }
-
-  .presets-row {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  .btn-preset {
-    padding: 6px 10px;
+  .sync-tag {
     font-size: 12px;
-    background: rgba(96, 165, 250, 0.14);
-    color: var(--blue);
-    border: 1px solid rgba(96, 165, 250, 0.35);
-  }
-
-  .log-box {
-    background: rgba(0, 0, 0, 0.45);
-    border: 1px solid var(--border-subtle);
-    border-radius: 12px;
-    padding: 10px 14px;
-    max-height: 120px;
-    overflow-y: auto;
-    font-size: 13px;
     color: var(--text-muted);
-    line-height: 1.5;
-  }
-
-  .log-entry strong {
-    color: var(--text-main);
   }
 </style>
 </head>
 <body>
 
   <header class="header-bar">
-    <div class="brand-title">TB SHOW — BEYOND HOLD'EM</div>
-    <div class="status-pill">
-      <span class="dot"></span>
-      <span id="streetLabel">PRÉFLOP</span>
+    <div class="brand-title">TB SHOW — HANGSTEIN</div>
+    <div class="status-group">
+      <div class="pill pill-gold" id="scorePill">Score : 0</div>
+      <div class="pill" id="streakPill">Série : 0</div>
+      <div class="pill" id="modePill">Mode Local</div>
     </div>
   </header>
 
-  <main class="table-stage">
-    <div class="top-meta">
-      <div class="pot-box">
-        <div class="pot-label">Pot Principal</div>
-        <div class="pot-value" id="potDisplay">0 TB-Coins</div>
-      </div>
-      <div class="pot-box">
-        <div class="pot-label">Mise à suivre</div>
-        <div class="pot-value" id="toCallDisplay">0</div>
-      </div>
-      <div class="pot-box">
-        <div class="pot-label">Tour actuel</div>
-        <div class="pot-value" id="turnDisplay">-</div>
-      </div>
-    </div>
+  <main class="arena">
+    <section class="gallows-card">
+      <div class="category-badge" id="categoryBadge">CATÉGORIE</div>
 
-    <section class="board-area">
-      <div class="board-label">Board Communautaire</div>
-      <div class="cards-row" id="communityCards"></div>
+      <svg class="gallows-svg" viewBox="0 0 260 220" aria-label="Potence Hangstein">
+        <!-- Base & Potence -->
+        <line x1="25" y1="202" x2="145" y2="202" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+        <line x1="65" y1="202" x2="65" y2="22" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+        <line x1="65" y1="22" x2="175" y2="22" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+        <line x1="175" y1="22" x2="175" y2="48" stroke="#FFAE00" stroke-width="4" stroke-linecap="round"/>
+
+        <!-- Parties révélées selon erreurs (1 à 6) -->
+        <circle id="part-1" cx="175" cy="68" r="20" fill="none" stroke="#F8FAFC" stroke-width="4" opacity="0.12"/>
+        <line id="part-2" x1="175" y1="88" x2="175" y2="142" stroke="#F8FAFC" stroke-width="4" stroke-linecap="round" opacity="0.12"/>
+        <line id="part-3" x1="175" y1="102" x2="148" y2="126" stroke="#A855F7" stroke-width="4" stroke-linecap="round" opacity="0.12"/>
+        <line id="part-4" x1="175" y1="102" x2="202" y2="126" stroke="#A855F7" stroke-width="4" stroke-linecap="round" opacity="0.12"/>
+        <line id="part-5" x1="175" y1="142" x2="152" y2="176" stroke="#60A5FA" stroke-width="4" stroke-linecap="round" opacity="0.12"/>
+        <line id="part-6" x1="175" y1="142" x2="198" y2="176" stroke="#60A5FA" stroke-width="4" stroke-linecap="round" opacity="0.12"/>
+      </svg>
+
+      <div class="lives-text">Erreurs restantes : <span id="livesCount">6</span> / 6</div>
     </section>
 
-    <section class="seats-grid" id="seatsGrid"></section>
-
-    <section class="controls-panel">
-      <div class="action-buttons">
-        <button class="btn-danger" id="btnFold">Fold</button>
-        <button class="btn-secondary" id="btnCheckCall">Check</button>
-        <button class="btn-gold" id="btnOpenRaise">Relancer (Raise)</button>
-        <button class="btn-secondary" id="btnNewHand">Nouvelle Main</button>
+    <section class="word-panel">
+      <div class="word-slots" id="wordSlots"></div>
+      <div class="message-banner" id="gameMessage">Choisissez une lettre ou tapez au clavier.</div>
+      <div class="keyboard-grid" id="keyboardGrid"></div>
+      <div class="footer-actions">
+        <button type="button" class="btn-gold" id="btnNextWord">Nouveau Mot</button>
+        <button type="button" class="btn-secondary" id="btnHint">Indice (-25 pts)</button>
+        <span class="sync-tag" id="syncStatus">Firebase : prêt (tbshow-hangman)</span>
       </div>
-
-      <!-- Contrôle de relance intégré (aucun window.prompt) -->
-      <div class="raise-drawer" id="raiseDrawer" hidden>
-        <label class="raise-label" for="raiseAmountInput">Mise totale visée :</label>
-        <input type="range" id="raiseSlider" class="raise-slider" min="20" max="1000" step="10" value="40">
-        <input type="number" id="raiseAmountInput" class="raise-input" min="20" max="1000" step="10" value="40">
-        <div class="presets-row">
-          <button type="button" class="btn-preset" id="presetMin">Min</button>
-          <button type="button" class="btn-preset" id="presetHalfPot">1/2 Pot</button>
-          <button type="button" class="btn-preset" id="presetPot">Pot</button>
-          <button type="button" class="btn-preset" id="presetAllIn">All-In</button>
-        </div>
-        <button type="button" class="btn-gold" id="btnConfirmRaise">Valider la relance</button>
-        <button type="button" class="btn-secondary" id="btnCancelRaise">Annuler</button>
-      </div>
-
-      <div class="log-box" id="actionLog"></div>
     </section>
   </main>
 
-<script>
-(() => {
-  const SUITS = [
-    { sym: "♠", color: "black" },
-    { sym: "♥", color: "red" },
-    { sym: "♦", color: "red" },
-    { sym: "♣", color: "black" },
-  ];
-  const RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
-  const SMALL_BLIND = 10;
-  const BIG_BLIND = 20;
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-  let state = {
-    deck: [],
-    community: [],
-    players: [],
-    pot: 0,
-    currentBet: 0,
-    street: "preflop",
-    turnIndex: 0,
-    handOver: false,
-    logs: [],
+  // Aligné sur la base dédiée tbshow-hangman et le nœud hangstein_game
+  const firebaseConfig = {
+    databaseURL: "https://tbshow-hangman-default-rtdb.europe-west1.firebasedatabase.app"
   };
 
-  const elCommunity = document.getElementById("communityCards");
-  const elSeats = document.getElementById("seatsGrid");
-  const elPot = document.getElementById("potDisplay");
-  const elToCall = document.getElementById("toCallDisplay");
-  const elTurn = document.getElementById("turnDisplay");
-  const elStreet = document.getElementById("streetLabel");
-  const elLog = document.getElementById("actionLog");
+  const WORD_BANK = [
+    { word: "TESSERACT", category: "GÉOMÉTRIE 4D", hint: "HyperCube à 8 cellules cubiques." },
+    { word: "HEIDEGGER", category: "PHILOSOPHIE", hint: "Penseur associé au concept de Dasein." },
+    { word: "FIBONACCI", category: "MATHÉMATIQUES", hint: "Suite où chaque terme est la somme des deux précédents." },
+    { word: "SYNTHETISEUR", category: "MUSIQUE ÉLECTRONIQUE", hint: "Instrument emblématique de Jean-Michel Jarre ou Depeche Mode." },
+    { word: "AGROECOLOGIE", category: "ECO-SYSTEM 4.0", hint: "Approche agricole alliant autonomie, sols vivants et biodiversité." },
+    { word: "STREAMLABS", category: "DIRECT & WIDGETS", hint: "Outil de diffusion et d'overlays utilisé pour le live." },
+    { word: "BOSON", category: "PHYSIQUE", hint: "Particule médiatrice, comme celle associée à Brout-Englert-Higgs." },
+    { word: "VOYAGEUR", category: "THE BEYOND SHOW", hint: "Celui qui traverse les dimensions et les fuseaux horaires." },
+  ];
 
-  const btnFold = document.getElementById("btnFold");
-  const btnCheckCall = document.getElementById("btnCheckCall");
-  const btnOpenRaise = document.getElementById("btnOpenRaise");
-  const btnNewHand = document.getElementById("btnNewHand");
+  const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const MAX_MISTAKES = 6;
 
-  const raiseDrawer = document.getElementById("raiseDrawer");
-  const raiseSlider = document.getElementById("raiseSlider");
-  const raiseInput = document.getElementById("raiseAmountInput");
-  const btnConfirmRaise = document.getElementById("btnConfirmRaise");
-  const btnCancelRaise = document.getElementById("btnCancelRaise");
-  const presetMin = document.getElementById("presetMin");
-  const presetHalfPot = document.getElementById("presetHalfPot");
-  const presetPot = document.getElementById("presetPot");
-  const presetAllIn = document.getElementById("presetAllIn");
+  let gameState = {
+    entry: WORD_BANK[0],
+    guessed: new Set(),
+    mistakes: 0,
+    score: 0,
+    streak: 0,
+    status: "playing", // "playing" | "won" | "lost"
+  };
 
-  function addLog(msg) {
-    state.logs.unshift(msg);
-    if (state.logs.length > 40) state.logs.pop();
-    renderLog();
+  let db = null;
+  let gameRef = null;
+  try {
+    const app = initializeApp(firebaseConfig, "hangstein-app");
+    db = getDatabase(app);
+    gameRef = ref(db, "hangstein_game");
+  } catch (err) {
+    console.warn("Firebase init fallback mode:", err);
   }
 
-  function createDeck() {
-    const deck = [];
-    for (const s of SUITS) {
-      for (let i = 0; i < RANKS.length; i++) {
-        deck.push({ rank: RANKS[i], value: i + 2, suit: s.sym, color: s.color });
+  const elCategory = document.getElementById("categoryBadge");
+  const elLives = document.getElementById("livesCount");
+  const elSlots = document.getElementById("wordSlots");
+  const elMessage = document.getElementById("gameMessage");
+  const elKeyboard = document.getElementById("keyboardGrid");
+  const elScore = document.getElementById("scorePill");
+  const elStreak = document.getElementById("streakPill");
+  const elSync = document.getElementById("syncStatus");
+
+  const btnNextWord = document.getElementById("btnNextWord");
+  const btnHint = document.getElementById("btnHint");
+
+  function pushFirebaseState() {
+    if (!gameRef) return;
+    const maskedWord = gameState.entry.word
+      .split("")
+      .map((ch) => (gameState.guessed.has(ch) || gameState.status !== "playing" ? ch : "_"))
+      .join(" ");
+
+    set(gameRef, {
+      word: gameState.entry.word,
+      maskedWord,
+      category: gameState.entry.category,
+      mistakes: gameState.mistakes,
+      maxMistakes: MAX_MISTAKES,
+      guessedLetters: Array.from(gameState.guessed),
+      score: gameState.score,
+      streak: gameState.streak,
+      status: gameState.status,
+      updatedAt: Date.now(),
+    })
+      .then(() => {
+        elSync.textContent = "Firebase : synchronisé (hangstein_game)";
+      })
+      .catch(() => {
+        elSync.textContent = "Firebase : mode local (règles/réseau)";
+      });
+  }
+
+  function pickNextEntry() {
+    const currentWord = gameState.entry?.word;
+    const pool = WORD_BANK.filter((item) => item.word !== currentWord);
+    return pool[Math.floor(Math.random() * pool.length)] || WORD_BANK[0];
+  }
+
+  function startNewRound() {
+    gameState.entry = pickNextEntry();
+    gameState.guessed = new Set();
+    gameState.mistakes = 0;
+    gameState.status = "playing";
+    elMessage.className = "message-banner";
+    elMessage.textContent = "Choisissez une lettre ou tapez au clavier.";
+    render();
+    pushFirebaseState();
+  }
+
+  function guessLetter(rawLetter) {
+    if (gameState.status !== "playing") return;
+    const letter = String(rawLetter || "").toUpperCase();
+    if (!/^[A-Z]$/.test(letter) || gameState.guessed.has(letter)) return;
+
+    gameState.guessed.add(letter);
+
+    if (gameState.entry.word.includes(letter)) {
+      gameState.score += 10;
+      const allFound = gameState.entry.word.split("").every((ch) => gameState.guessed.has(ch));
+      if (allFound) {
+        gameState.status = "won";
+        gameState.streak += 1;
+        gameState.score += 50;
+        elMessage.className = "message-banner win";
+        elMessage.textContent = `Mot trouvé : ${gameState.entry.word} (+50 bonus) !`;
+      } else {
+        elMessage.className = "message-banner";
+        elMessage.textContent = `Bien joué ! La lettre "${letter}" est présente.`;
       }
-    }
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [deck[i], deck[j]] = [deck[j], deck[i]];
-    }
-    return deck;
-  }
-
-  function initPlayers() {
-    return [
-      { id: "p1", name: "TBSHOW (Vous)", stack: 1000, bet: 0, folded: false, hand: [], isHuman: true },
-      { id: "p2", name: "Ytocnay", stack: 1000, bet: 0, folded: false, hand: [], isHuman: false },
-      { id: "p3", name: "Dudusse", stack: 1000, bet: 0, folded: false, hand: [], isHuman: false },
-      { id: "p4", name: "Tristan1991", stack: 1000, bet: 0, folded: false, hand: [], isHuman: false },
-    ];
-  }
-
-  function startHand() {
-    if (!state.players.length) {
-      state.players = initPlayers();
     } else {
-      for (const p of state.players) {
-        if (p.stack <= 0) p.stack = 1000;
-        p.bet = 0;
-        p.folded = false;
-        p.hand = [];
+      gameState.mistakes += 1;
+      if (gameState.mistakes >= MAX_MISTAKES) {
+        gameState.status = "lost";
+        gameState.streak = 0;
+        elMessage.className = "message-banner lose";
+        elMessage.textContent = `Pendu ! Le mot secret était : ${gameState.entry.word}.`;
+      } else {
+        elMessage.className = "message-banner";
+        elMessage.textContent = `Lettre "${letter}" absente (${MAX_MISTAKES - gameState.mistakes} essais restants).`;
       }
     }
 
-    state.deck = createDeck();
-    state.community = [];
-    state.pot = 0;
-    state.currentBet = BIG_BLIND;
-    state.street = "preflop";
-    state.handOver = false;
-    state.logs = [];
-    closeRaiseDrawer();
+    render();
+    pushFirebaseState();
+  }
 
-    // Distribution de 2 cartes par joueur
-    for (let c = 0; c < 2; c++) {
-      for (const p of state.players) {
-        p.hand.push(state.deck.pop());
+  function revealHint() {
+    if (gameState.status !== "playing") return;
+    gameState.score = Math.max(0, gameState.score - 25);
+    elMessage.className = "message-banner";
+    elMessage.textContent = `Indice : ${gameState.entry.hint}`;
+    render();
+    pushFirebaseState();
+  }
+
+  function renderGallows() {
+    for (let i = 1; i <= MAX_MISTAKES; i++) {
+      const part = document.getElementById(`part-${i}`);
+      if (part) {
+        part.style.opacity = gameState.mistakes >= i ? "1" : "0.12";
       }
     }
-
-    // Blinds
-    postBlind(state.players[0], SMALL_BLIND);
-    postBlind(state.players[1], BIG_BLIND);
-
-    state.turnIndex = 2 % state.players.length;
-    addLog(`Nouvelle main lancée. SB ${SMALL_BLIND} / BB ${BIG_BLIND}.`);
-    render();
+    elLives.textContent = String(Math.max(0, MAX_MISTAKES - gameState.mistakes));
   }
 
-  function postBlind(player, amount) {
-    const actual = Math.min(player.stack, amount);
-    player.stack -= actual;
-    player.bet += actual;
-    state.pot += actual;
-  }
+  function renderWord() {
+    elCategory.textContent = gameState.entry.category;
+    elSlots.innerHTML = "";
 
-  function getActivePlayer() {
-    return state.players[state.turnIndex] || null;
-  }
-
-  function getRaiseBounds(player) {
-    const minRaiseTo = Math.min(
-      player.stack + player.bet,
-      Math.max(state.currentBet + BIG_BLIND, BIG_BLIND)
-    );
-    const maxRaiseTo = player.stack + player.bet;
-    return {
-      min: Math.min(minRaiseTo, maxRaiseTo),
-      max: maxRaiseTo,
-    };
-  }
-
-  function openRaiseDrawer() {
-    const player = getActivePlayer();
-    if (!player || state.handOver) return;
-    const { min, max } = getRaiseBounds(player);
-    if (max <= state.currentBet) return;
-
-    raiseSlider.min = String(min);
-    raiseSlider.max = String(max);
-    raiseInput.min = String(min);
-    raiseInput.max = String(max);
-
-    const defaultVal = Math.min(max, Math.max(min, state.currentBet * 2 || min));
-    syncRaiseValues(defaultVal);
-    raiseDrawer.hidden = false;
-    raiseInput.focus();
-  }
-
-  function closeRaiseDrawer() {
-    raiseDrawer.hidden = true;
-  }
-
-  function syncRaiseValues(val) {
-    const player = getActivePlayer();
-    if (!player) return;
-    const { min, max } = getRaiseBounds(player);
-    let num = parseInt(val, 10);
-    if (Number.isNaN(num)) num = min;
-    num = Math.max(min, Math.min(max, num));
-    raiseSlider.value = String(num);
-    raiseInput.value = String(num);
-  }
-
-  function commitRaise(targetTotalBet) {
-    const player = getActivePlayer();
-    if (!player || state.handOver) return;
-    const { min, max } = getRaiseBounds(player);
-    const clampedBet = Math.max(min, Math.min(max, parseInt(targetTotalBet, 10) || min));
-    const addedChips = Math.max(0, clampedBet - player.bet);
-    const actualAdded = Math.min(player.stack, addedChips);
-
-    player.stack -= actualAdded;
-    player.bet += actualAdded;
-    state.pot += actualAdded;
-    if (player.bet > state.currentBet) {
-      state.currentBet = player.bet;
+    for (const ch of gameState.entry.word) {
+      const slot = document.createElement("div");
+      const isRevealed = gameState.guessed.has(ch) || gameState.status === "lost";
+      slot.className = `letter-slot${isRevealed ? " revealed" : ""}`;
+      slot.textContent = isRevealed ? ch : "";
+      elSlots.appendChild(slot);
     }
-
-    addLog(`<strong>${player.name}</strong> relance à <strong>${player.bet}</strong>.`);
-    closeRaiseDrawer();
-    advanceTurn();
   }
 
-  function handleFold() {
-    const player = getActivePlayer();
-    if (!player || state.handOver) return;
-    player.folded = true;
-    addLog(`<strong>${player.name}</strong> se couche.`);
-    closeRaiseDrawer();
-    advanceTurn();
-  }
+  function renderKeyboard() {
+    elKeyboard.innerHTML = "";
+    for (const letter of ALPHABET) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "key-btn";
+      btn.textContent = letter;
 
-  function handleCheckOrCall() {
-    const player = getActivePlayer();
-    if (!player || state.handOver) return;
-    const toCall = Math.max(0, state.currentBet - player.bet);
-    if (toCall === 0) {
-      addLog(`<strong>${player.name}</strong> parole (check).`);
-    } else {
-      const paid = Math.min(player.stack, toCall);
-      player.stack -= paid;
-      player.bet += paid;
-      state.pot += paid;
-      addLog(`<strong>${player.name}</strong> suit de <strong>${paid}</strong>.`);
-    }
-    closeRaiseDrawer();
-    advanceTurn();
-  }
+      const used = gameState.guessed.has(letter);
+      const inWord = gameState.entry.word.includes(letter);
 
-  function advanceTurn() {
-    const alive = state.players.filter((p) => !p.folded);
-    if (alive.length <= 1) {
-      finishHandWithWinner(alive[0] || state.players[0], "tous les autres joueurs se sont couchés");
-      return;
-    }
-
-    let nextIdx = (state.turnIndex + 1) % state.players.length;
-    let guard = 0;
-    while (state.players[nextIdx].folded && guard < state.players.length) {
-      nextIdx = (nextIdx + 1) % state.players.length;
-      guard++;
-    }
-
-    // Passage au tour de table suivant si la mise est alignée ou après un cycle complet
-    const allMatched = alive.every((p) => p.bet === state.currentBet || p.stack === 0);
-    if (nextIdx <= state.turnIndex && allMatched) {
-      advanceStreet();
-      return;
-    }
-
-    state.turnIndex = nextIdx;
-    render();
-  }
-
-  function advanceStreet() {
-    for (const p of state.players) {
-      p.bet = 0;
-    }
-    state.currentBet = 0;
-
-    if (state.street === "preflop") {
-      state.street = "flop";
-      state.community.push(state.deck.pop(), state.deck.pop(), state.deck.pop());
-      addLog("Distribution du <strong>Flop</strong>.");
-    } else if (state.street === "flop") {
-      state.street = "turn";
-      state.community.push(state.deck.pop());
-      addLog("Distribution du <strong>Turn</strong>.");
-    } else if (state.street === "turn") {
-      state.street = "river";
-      state.community.push(state.deck.pop());
-      addLog("Distribution de la <strong>River</strong>.");
-    } else {
-      showdown();
-      return;
-    }
-
-    const firstAlive = state.players.findIndex((p) => !p.folded);
-    state.turnIndex = firstAlive >= 0 ? firstAlive : 0;
-    render();
-  }
-
-  function showdown() {
-    const contenders = state.players.filter((p) => !p.folded);
-    let bestPlayer = contenders[0];
-    let bestScore = -1;
-
-    for (const p of contenders) {
-      const allCards = [...p.hand, ...state.community];
-      const score = allCards.reduce((acc, c) => acc + c.value, 0);
-      if (score > bestScore) {
-        bestScore = score;
-        bestPlayer = p;
+      if (used) {
+        btn.disabled = true;
+        btn.classList.add(inWord ? "correct" : "wrong");
+      } else if (gameState.status !== "playing") {
+        btn.disabled = true;
       }
-    }
 
-    finishHandWithWinner(bestPlayer, "abattage (showdown)");
-  }
-
-  function finishHandWithWinner(winner, reason) {
-    state.handOver = true;
-    closeRaiseDrawer();
-    if (winner) {
-      winner.stack += state.pot;
-      addLog(`<strong>${winner.name}</strong> remporte le pot de <strong>${state.pot}</strong> (${reason}).`);
+      btn.addEventListener("click", () => guessLetter(letter));
+      elKeyboard.appendChild(btn);
     }
-    state.pot = 0;
-    state.currentBet = 0;
-    render();
-  }
-
-  function renderCard(card, faceDown = false) {
-    const div = document.createElement("div");
-    if (faceDown || !card) {
-      div.className = "playing-card back";
-      div.textContent = "TB";
-      return div;
-    }
-    div.className = `playing-card ${card.color}`;
-    div.innerHTML = `
-      <div class="card-corner">${card.rank}${card.suit}</div>
-      <div class="card-suit-center">${card.suit}</div>
-      <div class="card-corner" style="transform:rotate(180deg)">${card.rank}${card.suit}</div>
-    `;
-    return div;
   }
 
   function render() {
-    elStreet.textContent = state.street.toUpperCase();
-    elPot.textContent = `${state.pot} TB-Coins`;
-    elToCall.textContent = `${state.currentBet}`;
+    elScore.textContent = `Score : ${gameState.score}`;
+    elStreak.textContent = `Série : ${gameState.streak}`;
+    btnHint.disabled = gameState.status !== "playing";
+    renderGallows();
+    renderWord();
+    renderKeyboard();
+  }
 
-    const activePlayer = getActivePlayer();
-    elTurn.textContent = state.handOver ? "Terminée" : (activePlayer ? activePlayer.name : "-");
+  btnNextWord.addEventListener("click", startNewRound);
+  btnHint.addEventListener("click", revealHint);
 
-    elCommunity.innerHTML = "";
-    for (let i = 0; i < 5; i++) {
-      if (state.community[i]) {
-        elCommunity.appendChild(renderCard(state.community[i], false));
-      } else {
-        const placeholder = document.createElement("div");
-        placeholder.className = "playing-card back";
-        placeholder.style.opacity = "0.25";
-        placeholder.textContent = "·";
-        elCommunity.appendChild(placeholder);
-      }
+  window.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[a-zA-Z]$/.test(e.key)) {
+      guessLetter(e.key.toUpperCase());
     }
+  });
 
-    elSeats.innerHTML = "";
-    state.players.forEach((p, idx) => {
-      const card = document.createElement("div");
-      card.className = "seat-card";
-      if (!state.handOver && idx === state.turnIndex && !p.folded) {
-        card.classList.add("active-turn");
+  if (gameRef) {
+    onValue(gameRef, (snap) => {
+      const val = snap.val();
+      if (val && typeof val.score === "number") {
+        elSync.textContent = "Firebase : connecté (hangstein_game)";
       }
-      if (p.folded) {
-        card.classList.add("folded");
-      }
-
-      const handRow = document.createElement("div");
-      handRow.className = "seat-hand";
-      const showCards = p.isHuman || state.handOver;
-      p.hand.forEach((c) => handRow.appendChild(renderCard(c, !showCards)));
-
-      card.innerHTML = `
-        <div class="seat-top">
-          <span class="seat-name">${p.name}</span>
-          <span class="seat-badge">${p.folded ? "COUCHÉ" : (idx === 0 ? "SB" : idx === 1 ? "BB" : "SIÈGE")}</span>
-        </div>
-        <div class="seat-stack">${p.stack} TB-Coins</div>
-        <div class="seat-bet">Mise tour : ${p.bet}</div>
-      `;
-      card.appendChild(handRow);
-      elSeats.appendChild(card);
     });
-
-    const canAct = !state.handOver && Boolean(activePlayer) && !activePlayer.folded;
-    const toCall = canAct ? Math.max(0, state.currentBet - activePlayer.bet) : 0;
-    const bounds = canAct ? getRaiseBounds(activePlayer) : { min: 0, max: 0 };
-
-    btnFold.disabled = !canAct;
-    btnCheckCall.disabled = !canAct;
-    btnCheckCall.textContent = toCall > 0 ? `Suivre (${toCall})` : "Check";
-    btnOpenRaise.disabled = !canAct || bounds.max <= state.currentBet;
   }
 
-  function renderLog() {
-    elLog.innerHTML = state.logs.map((entry) => `<div class="log-entry">${entry}</div>`).join("");
-  }
-
-  // Événements boutons et tiroir de relance intégré
-  btnFold.addEventListener("click", handleFold);
-  btnCheckCall.addEventListener("click", handleCheckOrCall);
-  btnOpenRaise.addEventListener("click", openRaiseDrawer);
-  btnCancelRaise.addEventListener("click", closeRaiseDrawer);
-  btnNewHand.addEventListener("click", startHand);
-
-  raiseSlider.addEventListener("input", (e) => syncRaiseValues(e.target.value));
-  raiseInput.addEventListener("input", (e) => syncRaiseValues(e.target.value));
-
-  btnConfirmRaise.addEventListener("click", () => {
-    commitRaise(raiseInput.value);
-  });
-
-  presetMin.addEventListener("click", () => {
-    const player = getActivePlayer();
-    if (!player) return;
-    syncRaiseValues(getRaiseBounds(player).min);
-  });
-
-  presetHalfPot.addEventListener("click", () => {
-    const player = getActivePlayer();
-    if (!player) return;
-    const target = player.bet + Math.max(BIG_BLIND, Math.floor(state.pot / 2));
-    syncRaiseValues(target);
-  });
-
-  presetPot.addEventListener("click", () => {
-    const player = getActivePlayer();
-    if (!player) return;
-    const target = player.bet + Math.max(BIG_BLIND, state.pot);
-    syncRaiseValues(target);
-  });
-
-  presetAllIn.addEventListener("click", () => {
-    const player = getActivePlayer();
-    if (!player) return;
-    syncRaiseValues(getRaiseBounds(player).max);
-  });
-
-  startHand();
-})();
+  startNewRound();
 </script>
 </body>
 </html>
